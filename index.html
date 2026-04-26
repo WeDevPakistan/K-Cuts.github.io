@@ -6,14 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>K & Cuts Men Salon | Premier Men's Grooming in Karachi</title>
 
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
         rel="stylesheet">
 
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -38,18 +38,17 @@
         }
     </script>
 
-    
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-    
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 
-    
+
     <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
 
     <style>
-        
         * {
             margin: 0;
             padding: 0;
@@ -64,7 +63,7 @@
             cursor: none;
         }
 
-        
+
         .cursor {
             width: 20px;
             height: 20px;
@@ -94,7 +93,7 @@
             background: rgba(212, 175, 55, 0.2);
         }
 
-        
+
         #canvas-container {
             position: fixed;
             top: 0;
@@ -105,7 +104,7 @@
             pointer-events: none;
         }
 
-        
+
         .grain-overlay {
             position: fixed;
             top: 0;
@@ -118,7 +117,7 @@
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
         }
 
-        
+
         .magnetic-btn {
             position: relative;
             display: inline-block;
@@ -154,7 +153,7 @@
             box-shadow: 0 10px 40px rgba(212, 175, 55, 0.4);
         }
 
-        
+
         .glass-card {
             background: rgba(255, 255, 255, 0.03);
             backdrop-filter: blur(20px);
@@ -170,7 +169,7 @@
             box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(212, 175, 55, 0.1);
         }
 
-        
+
         @keyframes float {
 
             0%,
@@ -187,7 +186,7 @@
             animation: float 6s ease-in-out infinite;
         }
 
-        
+
         @keyframes shimmer {
             0% {
                 background-position: -200% center;
@@ -207,18 +206,18 @@
             animation: shimmer 4s linear infinite;
         }
 
-        
+
         .parallax-layer {
             transition: transform 0.1s ease-out;
         }
 
-        
+
         section {
             padding: 120px 5%;
             position: relative;
         }
 
-        
+
         nav {
             position: fixed;
             top: 0;
@@ -279,7 +278,7 @@
             width: 100%;
         }
 
-        
+
         .hero {
             min-height: 100vh;
             display: flex;
@@ -327,7 +326,7 @@
             transform: translateY(30px);
         }
 
-        
+
         .services-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -361,7 +360,7 @@
             line-height: 1.6;
         }
 
-        
+
         .reviews-container {
             display: flex;
             gap: 30px;
@@ -416,7 +415,7 @@
             color: #D4AF37;
         }
 
-        
+
         .booking-form {
             max-width: 600px;
             margin: 0 auto;
@@ -461,7 +460,7 @@
             color: #f5f5f0;
         }
 
-        
+
         .contact-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -499,7 +498,7 @@
             color: #D4AF37;
         }
 
-        
+
         footer {
             padding: 40px 5%;
             text-align: center;
@@ -516,7 +515,7 @@
             margin-top: 20px;
         }
 
-        
+
         .section-title {
             font-family: 'Playfair Display', serif;
             font-size: clamp(2.5rem, 5vw, 4rem);
@@ -534,7 +533,7 @@
             margin-bottom: 60px;
         }
 
-        
+
         .features-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -556,7 +555,7 @@
             display: block;
         }
 
-        
+
         .social-links {
             display: flex;
             justify-content: center;
@@ -585,7 +584,7 @@
             box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
         }
 
-        
+
         .quick-contact {
             position: fixed;
             bottom: 30px;
@@ -627,7 +626,7 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         }
 
-        
+
         .loader {
             position: fixed;
             top: 0;
@@ -666,7 +665,7 @@
             }
         }
 
-        
+
         .mobile-menu-btn {
             display: none;
             background: none;
@@ -722,7 +721,7 @@
             }
         }
 
-        
+
         .modal {
             position: fixed;
             top: 0;
@@ -776,7 +775,7 @@
             margin-bottom: 30px;
         }
 
-        
+
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -793,22 +792,22 @@
 </head>
 
 <body>
-    
+
     <div class="loader" id="loader">
         <div class="loader-text">K & Cuts</div>
     </div>
 
-    
+
     <div class="cursor" id="cursor"></div>
     <div class="cursor-follower" id="cursor-follower"></div>
 
-    
+
     <div class="grain-overlay"></div>
 
-    
+
     <div id="canvas-container"></div>
 
-    
+
     <div class="quick-contact">
         <a href="https://wa.me/923491941384" class="contact-btn whatsapp" target="_blank" data-magnetic
             title="Chat on WhatsApp">
@@ -826,7 +825,7 @@
         </a>
     </div>
 
-    
+
     <nav id="navbar">
         <a href="#home" class="logo">K & Cuts</a>
         <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
@@ -840,7 +839,7 @@
         </ul>
     </nav>
 
-    
+
     <section class="hero" id="home">
         <div class="hero-content">
             <h1 class="hero-title shimmer-text">Define Your Look with<br>Precision and Style</h1>
@@ -853,7 +852,7 @@
         </div>
     </section>
 
-    
+
     <section id="services">
         <h2 class="section-title">Our Premium Services</h2>
         <p class="section-subtitle">Expert grooming tailored for the modern gentleman</p>
@@ -952,7 +951,7 @@
         </div>
     </section>
 
-    
+
     <section id="features">
         <h2 class="section-title">Why Choose K & Cuts</h2>
         <p class="section-subtitle">Experience the difference of premium grooming</p>
@@ -992,7 +991,7 @@
         </div>
     </section>
 
-    
+
     <section id="reviews">
         <h2 class="section-title">What Our Clients Say</h2>
         <p class="section-subtitle">Real experiences from satisfied gentlemen</p>
@@ -1168,7 +1167,7 @@
         </div>
     </section>
 
-    
+
     <section id="booking">
         <h2 class="section-title">Book Your Appointment</h2>
         <p class="section-subtitle">Reserve your spot for premium grooming services</p>
@@ -1240,7 +1239,7 @@
             </form>
         </div>
 
-        
+
         <div class="modal" id="booking-modal">
             <div class="modal-content">
                 <button class="modal-close" onclick="closeModal()">✕</button>
@@ -1253,7 +1252,7 @@
         </div>
     </section>
 
-    
+
     <section id="contact">
         <h2 class="section-title">Visit Us</h2>
         <p class="section-subtitle">Find us in the heart of Nazimabad</p>
@@ -1293,19 +1292,21 @@
         </div>
 
         <div class="social-links">
-            <a href="https://www.youtube.com/@kandcuts" class="social-link" target="_blank" data-magnetic>
+            <a href="https://www.youtube.com/@kcutsmensalon" class="social-link" target="_blank" data-magnetic>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                     <path
                         d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                 </svg>
             </a>
-            <a href="https://facebook.com/kandcutsalkarachi" class="social-link" target="_blank" data-magnetic>
+            <a href="https://www.facebook.com/people/K-Cuts-Men-Salon/61578334714978/?rdid=JrUCtlnplNAIucPd&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1QDLkzsYuw%2F"
+                class="social-link" target="_blank" data-magnetic>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                     <path
                         d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                 </svg>
             </a>
-            <a href="https://instagram.com/kandcuts.salon" class="social-link" target="_blank" data-magnetic>
+            <a href="https://www.instagram.com/kcuts_123?igsh=d3V5dmUxNXM0MXU4" class="social-link" target="_blank"
+                data-magnetic>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                     <path
                         d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
@@ -1314,10 +1315,10 @@
         </div>
     </section>
 
-    
+
     <footer>
         <p style="color: rgba(245,245,240,0.5); font-size: 0.9rem;">© 2024 K & Cuts Men Salon. All Rights Reserved.</p>
-        <p class="watermark">Created By K&Cut Salon</p>
+        <p class="watermark">K&Cuts Salon</p>
     </footer>
 
     <script>
@@ -1496,11 +1497,28 @@
 
             var formData = new FormData(e.target);
             var name = formData.get('name');
+            var phone = formData.get('phone');
+            var email = formData.get('email');
             var service = formData.get('service');
             var date = formData.get('date');
             var time = formData.get('time');
+            var notes = formData.get('notes');
 
             var serviceText = document.querySelector('#service option[value="' + service + '"]').text;
+
+            var message = '*New Appointment Booking*%0A%0A' +
+                '*Name:* ' + encodeURIComponent(name) + '%0A' +
+                '*Phone:* ' + encodeURIComponent(phone) + '%0A' +
+                '*Email:* ' + encodeURIComponent(email) + '%0A' +
+                '*Service:* ' + encodeURIComponent(serviceText) + '%0A' +
+                '*Date:* ' + encodeURIComponent(date) + '%0A' +
+                '*Time:* ' + encodeURIComponent(time) + '%0A';
+
+            if (notes) {
+                message += '*Notes:* ' + encodeURIComponent(notes) + '%0A';
+            }
+
+            window.open('https://wa.me/923491941384?text=' + message, '_blank');
 
             document.getElementById('booking-details').innerHTML = '<strong>' + name + '</strong><br>' + serviceText + '<br>' + date + ' at ' + time;
 
