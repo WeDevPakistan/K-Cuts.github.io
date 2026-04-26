@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K & Cuts Men Salon | Premier Men's Grooming in Karachi</title>
+
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'salon-gold': '#D4AF37',
+                        'salon-blue': '#1a3a5c',
+                        'salon-dark': '#0a0a0a',
+                        'salon-darker': '#050505',
+                        'salon-gray': '#1a1a1a',
+                        'salon-light': '#f5f5f0',
+                        'salon-accent': '#c9a227',
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                        'accent': ['Cormorant Garamond', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050505;
+            color: #f5f5f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #D4AF37;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: all 0.3s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-follower {
+            width: 8px;
+            height: 8px;
+            background: #D4AF37;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10001;
+            transition: all 0.15s ease;
+        }
+
+        .cursor.hover {
+            transform: scale(2);
+            border-color: transparent;
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        
+        .magnetic-btn {
+            position: relative;
+            display: inline-block;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #D4AF37 0%, #c9a227 100%);
+            color: #050505;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: none;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .magnetic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .magnetic-btn:hover::before {
+            left: 100%;
+        }
+
+        .magnetic-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.4);
+        }
+
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            transition: all 0.4s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(212, 175, 55, 0.1);
+        }
+
+        
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -200% center;
+            }
+
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        .shimmer-text {
+            background: linear-gradient(90deg, #D4AF37 0%, #f5f5f0 25%, #D4AF37 50%, #f5f5f0 75%, #D4AF37 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+
+        
+        .parallax-layer {
+            transition: transform 0.1s ease-out;
+        }
+
+        
+        section {
+            padding: 120px 5%;
+            position: relative;
+        }
+
+        
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 20px 5%;
+            transition: all 0.4s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav.scrolled {
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 15px 5%;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #D4AF37;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #f5f5f0;
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #D4AF37;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #D4AF37;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            max-width: 900px;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .hero-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            font-style: italic;
+            color: #D4AF37;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(245, 245, 240, 0.7);
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .service-card {
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 20px;
+            display: block;
+            color: #D4AF37;
+        }
+
+        .service-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #D4AF37;
+        }
+
+        .service-card p {
+            color: rgba(245, 245, 240, 0.7);
+            line-height: 1.6;
+        }
+
+        
+        .reviews-container {
+            display: flex;
+            gap: 30px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 20px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .reviews-container::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .reviews-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+        }
+
+        .reviews-container::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 2px;
+        }
+
+        .review-card {
+            min-width: 380px;
+            scroll-snap-align: start;
+            padding: 40px;
+        }
+
+        .stars {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 15px;
+        }
+
+        .star-icon {
+            width: 18px;
+            height: 18px;
+            color: #D4AF37;
+        }
+
+        .review-text {
+            font-style: italic;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: rgba(245, 245, 240, 0.8);
+        }
+
+        .reviewer-name {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            color: #D4AF37;
+        }
+
+        
+        .booking-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #D4AF37;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #f5f5f0;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-group select option {
+            background: #1a1a1a;
+            color: #f5f5f0;
+        }
+
+        
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .contact-item {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 15px;
+            display: block;
+            color: #D4AF37;
+        }
+
+        .contact-item h4 {
+            font-family: 'Playfair Display', serif;
+            color: #D4AF37;
+            margin-bottom: 10px;
+        }
+
+        .contact-item p,
+        .contact-item a {
+            color: rgba(245, 245, 240, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-item a:hover {
+            color: #D4AF37;
+        }
+
+        
+        footer {
+            padding: 40px 5%;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .watermark {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            color: rgba(212, 175, 55, 0.4);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 20px;
+        }
+
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            color: #D4AF37;
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 60px;
+        }
+
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .feature-card {
+            padding: 35px;
+            text-align: center;
+        }
+
+        .feature-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #D4AF37;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #D4AF37;
+            font-size: 1.2rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: #D4AF37;
+            color: #050505;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        
+        .quick-contact {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .contact-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .contact-btn svg {
+            width: 28px;
+            height: 28px;
+            color: white;
+        }
+
+        .contact-btn.whatsapp {
+            background: #25D366;
+        }
+
+        .contact-btn.phone {
+            background: #D4AF37;
+        }
+
+        .contact-btn:hover {
+            transform: scale(1.1) translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050505;
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #D4AF37;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: #D4AF37;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(5, 5, 5, 0.98);
+                padding: 20px;
+                gap: 20px;
+                border-top: 1px solid rgba(212, 175, 55, 0.2);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .review-card {
+                min-width: 320px;
+            }
+
+            section {
+                padding: 80px 5%;
+            }
+
+            .quick-contact {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .contact-btn {
+                width: 50px;
+                height: 50px;
+            }
+
+            .contact-btn svg {
+                width: 24px;
+                height: 24px;
+            }
+        }
+
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 50px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #f5f5f0;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #D4AF37;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            color: rgba(245, 245, 240, 0.7);
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    
+    <div class="loader" id="loader">
+        <div class="loader-text">K & Cuts</div>
+    </div>
+
+    
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursor-follower"></div>
+
+    
+    <div class="grain-overlay"></div>
+
+    
+    <div id="canvas-container"></div>
+
+    
+    <div class="quick-contact">
+        <a href="https://wa.me/923491941384" class="contact-btn whatsapp" target="_blank" data-magnetic
+            title="Chat on WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+        </a>
+        <a href="tel:+923491941384" class="contact-btn phone" data-magnetic title="Call Now">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path
+                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+        </a>
+    </div>
+
+    
+    <nav id="navbar">
+        <a href="#home" class="logo">K & Cuts</a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#home" class="nav-link">Home</a></li>
+            <li><a href="#services" class="nav-link">Services</a></li>
+            <li><a href="#features" class="nav-link">Features</a></li>
+            <li><a href="#reviews" class="nav-link">Reviews</a></li>
+            <li><a href="#booking" class="nav-link">Book Now</a></li>
+            <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+    </nav>
+
+    
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1 class="hero-title shimmer-text">Define Your Look with<br>Precision and Style</h1>
+            <p class="hero-subtitle">Karachi's trusted destination for modern haircuts, sharp beard grooming, and
+                professional men's skin care.</p>
+            <p class="hero-description">Step in for a cut, step out with confidence. At K & Cuts Men Salon, we
+                specialize in modern hair transformations and traditional barbering in a professional atmosphere
+                tailored for the modern gentleman.</p>
+            <a href="#booking" class="magnetic-btn" data-magnetic>Book Your Appointment</a>
+        </div>
+    </section>
+
+    
+    <section id="services">
+        <h2 class="section-title">Our Premium Services</h2>
+        <p class="section-subtitle">Expert grooming tailored for the modern gentleman</p>
+
+        <div class="services-grid">
+            <div class="glass-card service-card" data-parallax>
+                <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+                <h3>Trendsetting Haircuts & Fades</h3>
+                <p>Precision cuts, modern fades, and trending styles crafted by our expert stylists who stay ahead of
+                    the curve.</p>
+            </div>
+
+            <div class="glass-card service-card" data-parallax>
+                <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2C6 2 2 8 2 12c0 2 1 4 3 5l7 4 7-4c2-1 3-3 3-5 0-4-4-10-10-10z" />
+                    <path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+                    <line x1="12" y1="2" x2="12" y2="6" />
+                </svg>
+                <h3>Beard Shaping & Precision Styling</h3>
+                <p>Sculpt your beard with razor-sharp precision. From full beards to stubble, we perfect your facial
+                    hair.</p>
+            </div>
+
+            <div class="glass-card service-card" data-parallax>
+                <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <path d="M22 6l-10 7L2 6" />
+                    <path d="M12 13v8" />
+                </svg>
+                <h3>Traditional Hot Towel Shaves</h3>
+                <p>Experience the classic barbershop ritual with our luxurious hot towel shave treatment.</p>
+            </div>
+
+            <div class="glass-card service-card" data-parallax>
+                <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 2a7 7 0 0 1 7 7v1a3 3 0 0 1 0 6v1a7 7 0 0 1-7 7" />
+                    <path d="M12 2a7 7 0 0 0-7 7v1a3 3 0 0 0 0 6v1a7 7 0 0 0 7 7" />
+                </svg>
+                <h3>Deep Cleansing Facials & Skin Care</h3>
+                <p>Revitalize your skin with our deep cleansing facials designed specifically for men's skin types.</p>
+            </div>
+
+            <div class="glass-card service-card" data-parallax>
+                <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="13.5" cy="6.5" r="2.5" />
+                    <circle cx="17.5" cy="10.5" r="2.5" />
+                    <circle cx="8.5" cy="7.5" r="2.5" />
+                    <circle cx="6.5" cy="12.5" r="2.5" />
+                    <path d="M12 12c-3 0-5 2-5 5s2 5 5 5c1.5 0 3-.5 4-1.5" />
+                </svg>
+                <h3>Hair Coloring & Highlights</h3>
+                <p>Transform your look with professional hair coloring, highlights, and subtle touch-ups.</p>
+            </div>
+
+            <div class="glass-card service-card" data-parallax>
+                <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                </svg>
+                <h3>Charcoal Mask Treatments</h3>
+                <p>Detoxify and rejuvenate your skin with our premium charcoal mask treatments.</p>
+            </div>
+
+            <div class="glass-card service-card" data-parallax>
+                <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M12.5 2C8 2 4 4.5 4 8c0 2 1.5 3.5 3.5 4.5L12 22l4.5-9.5c2-1 3.5-2.5 3.5-4.5 0-3.5-4-6-8.5-6z" />
+                    <circle cx="12" cy="8" r="2" />
+                </svg>
+                <h3>Relaxing Head & Shoulder Massages</h3>
+                <p>Unwind with our therapeutic massages that melt away stress while you look your best.</p>
+            </div>
+
+            <div class="glass-card service-card" data-parallax>
+                <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                <h3>Nikkah & Grooming Packages</h3>
+                <p>Complete grooming packages for your special day. Look impeccable for your wedding celebrations.</p>
+            </div>
+        </div>
+    </section>
+
+    
+    <section id="features">
+        <h2 class="section-title">Why Choose K & Cuts</h2>
+        <p class="section-subtitle">Experience the difference of premium grooming</p>
+
+        <div class="features-grid">
+            <div class="glass-card feature-card" data-parallax>
+                <span class="feature-number">01</span>
+                <h3 style="font-family: 'Playfair Display', serif; color: #D4AF37; margin-bottom: 15px;">Expert Stylists
+                </h3>
+                <p style="color: rgba(245,245,240,0.7); line-height: 1.6;">Specialized in modern fades and trending hair
+                    patterns. Our team stays updated with the latest techniques and styles.</p>
+            </div>
+
+            <div class="glass-card feature-card" data-parallax>
+                <span class="feature-number">02</span>
+                <h3 style="font-family: 'Playfair Display', serif; color: #D4AF37; margin-bottom: 15px;">Hygienic
+                    Standards</h3>
+                <p style="color: rgba(245,245,240,0.7); line-height: 1.6;">Clean, sterilized equipment and a
+                    well-maintained environment. Your safety and comfort are our priority.</p>
+            </div>
+
+            <div class="glass-card feature-card" data-parallax>
+                <span class="feature-number">03</span>
+                <h3 style="font-family: 'Playfair Display', serif; color: #D4AF37; margin-bottom: 15px;">Affordable
+                    Luxury</h3>
+                <p style="color: rgba(245,245,240,0.7); line-height: 1.6;">Premium grooming services at competitive
+                    local prices. Luxury doesn't have to break the bank.</p>
+            </div>
+
+            <div class="glass-card feature-card" data-parallax>
+                <span class="feature-number">04</span>
+                <h3 style="font-family: 'Playfair Display', serif; color: #D4AF37; margin-bottom: 15px;">Central
+                    Location</h3>
+                <p style="color: rgba(245,245,240,0.7); line-height: 1.6;">Easily accessible in the heart of Nazimabad.
+                    Located in Firdous Colony, Rizvia Society for your convenience.</p>
+            </div>
+        </div>
+    </section>
+
+    
+    <section id="reviews">
+        <h2 class="section-title">What Our Clients Say</h2>
+        <p class="section-subtitle">Real experiences from satisfied gentlemen</p>
+
+        <div class="reviews-container">
+            <div class="glass-card review-card" data-parallax>
+                <div class="stars">
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <p class="review-text">"Best haircut I've ever had in Karachi! The attention to detail is incredible.
+                    The fade was absolutely perfect and the beard trim was razor-sharp. Highly recommend!"</p>
+                <p class="reviewer-name">— Ahmed Khan</p>
+            </div>
+
+            <div class="glass-card review-card" data-parallax>
+                <div class="stars">
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <p class="review-text">"Professional service, clean environment, and the staff is incredibly skilled.
+                    Got my Nikkah grooming package done and looked amazing on my big day!"</p>
+                <p class="reviewer-name">— Saad Malik</p>
+            </div>
+
+            <div class="glass-card review-card" data-parallax>
+                <div class="stars">
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <p class="review-text">"The hot towel shave is an experience everyone needs to try. So relaxing and my
+                    skin felt amazing afterwards. This is now my go-to salon."</p>
+                <p class="reviewer-name">— Hassan Rizvi</p>
+            </div>
+
+            <div class="glass-card review-card" data-parallax>
+                <div class="stars">
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <p class="review-text">"Finally found a place that understands modern styles! They gave me exactly what
+                    I wanted. The charcoal mask treatment is also fantastic."</p>
+                <p class="reviewer-name">— Omar Farooq</p>
+            </div>
+
+            <div class="glass-card review-card" data-parallax>
+                <div class="stars">
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <p class="review-text">"Great atmosphere, skilled barbers, and reasonable prices. The head massage after
+                    the haircut is the perfect touch. Will definitely be back!"</p>
+                <p class="reviewer-name">— Bilal Ahmed</p>
+            </div>
+
+            <div class="glass-card review-card" data-parallax>
+                <div class="stars">
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <p class="review-text">"Been coming here for 6 months now and they never disappoint. Consistent quality
+                    and they remember your preferences. True professionals!"</p>
+                <p class="reviewer-name">— Taimoor Hassan</p>
+            </div>
+        </div>
+    </section>
+
+    
+    <section id="booking">
+        <h2 class="section-title">Book Your Appointment</h2>
+        <p class="section-subtitle">Reserve your spot for premium grooming services</p>
+
+        <div class="glass-card booking-form" style="padding: 40px;" data-parallax>
+            <form id="booking-form">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+92 XXX XXXXXXX">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="your@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="service">Select Service</label>
+                    <select id="service" name="service" required>
+                        <option value="">Choose a service...</option>
+                        <option value="haircut">Trendsetting Haircut & Fade</option>
+                        <option value="beard">Beard Shaping & Styling</option>
+                        <option value="shave">Traditional Hot Towel Shave</option>
+                        <option value="facial">Deep Cleansing Facial</option>
+                        <option value="color">Hair Coloring & Highlights</option>
+                        <option value="charcoal">Charcoal Mask Treatment</option>
+                        <option value="massage">Head & Shoulder Massage</option>
+                        <option value="nikkah">Nikkah & Grooming Package</option>
+                        <option value="combo">Combo Services</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Preferred Date</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="time">Preferred Time</label>
+                    <select id="time" name="time" required>
+                        <option value="">Select a time slot...</option>
+                        <option value="11:00 AM">11:00 AM</option>
+                        <option value="12:00 PM">12:00 PM</option>
+                        <option value="01:00 PM">01:00 PM</option>
+                        <option value="02:00 PM">02:00 PM</option>
+                        <option value="03:00 PM">03:00 PM</option>
+                        <option value="04:00 PM">04:00 PM</option>
+                        <option value="05:00 PM">05:00 PM</option>
+                        <option value="06:00 PM">06:00 PM</option>
+                        <option value="07:00 PM">07:00 PM</option>
+                        <option value="08:00 PM">08:00 PM</option>
+                        <option value="09:00 PM">09:00 PM</option>
+                        <option value="10:00 PM">10:00 PM</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Special Requests (Optional)</label>
+                    <textarea id="notes" name="notes" rows="3"
+                        placeholder="Any special requests or notes for your appointment..."></textarea>
+                </div>
+
+                <button type="submit" class="magnetic-btn" style="width: 100%;" data-magnetic>Confirm Booking</button>
+            </form>
+        </div>
+
+        
+        <div class="modal" id="booking-modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal()">✕</button>
+                <h3>Booking Confirmed!</h3>
+                <p>Thank you for booking with K & Cuts Men Salon. We've received your appointment request and will
+                    confirm shortly via phone or email.</p>
+                <p id="booking-details" style="color: #D4AF37; font-weight: 500;"></p>
+                <a href="#contact" class="magnetic-btn" onclick="closeModal()" data-magnetic>Got It</a>
+            </div>
+        </div>
+    </section>
+
+    
+    <section id="contact">
+        <h2 class="section-title">Visit Us</h2>
+        <p class="section-subtitle">Find us in the heart of Nazimabad</p>
+
+        <div class="contact-grid">
+            <div class="glass-card contact-item" data-parallax>
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                </svg>
+                <h4>Location</h4>
+                <p>Firdous Colony, Rizvia Society<br>Nazimabad No. 1<br>Karachi, Sindh, Pakistan</p>
+            </div>
+
+            <div class="glass-card contact-item" data-parallax>
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <h4>Operating Hours</h4>
+                <p>Monday - Sunday<br>11:00 AM - 11:00 PM<br><em style="color: rgba(212,175,55,0.6);">(Hours may vary on
+                        Fridays)</em></p>
+            </div>
+
+            <div class="glass-card contact-item" data-parallax>
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+                <h4>Contact</h4>
+                <p><a href="tel:+923491941384">+92 349 1941384</a></p>
+                <p><a href="mailto:info@kandcuts.pk">info@kandcuts.pk</a></p>
+            </div>
+        </div>
+
+        <div class="social-links">
+            <a href="https://www.youtube.com/@kandcuts" class="social-link" target="_blank" data-magnetic>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+            </a>
+            <a href="https://facebook.com/kandcutsalkarachi" class="social-link" target="_blank" data-magnetic>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+            </a>
+            <a href="https://instagram.com/kandcuts.salon" class="social-link" target="_blank" data-magnetic>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    
+    <footer>
+        <p style="color: rgba(245,245,240,0.5); font-size: 0.9rem;">© 2024 K & Cuts Men Salon. All Rights Reserved.</p>
+        <p class="watermark">Created By Wedev.pk</p>
+    </footer>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                document.getElementById('loader').classList.add('hidden');
+                initAnimations();
+            }, 1500);
+        });
+
+        // Custom Cursor
+        var cursor = document.getElementById('cursor');
+        var cursorFollower = document.getElementById('cursor-follower');
+
+        document.addEventListener('mousemove', function (e) {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+
+            setTimeout(function () {
+                cursorFollower.style.left = e.clientX + 'px';
+                cursorFollower.style.top = e.clientY + 'px';
+            }, 50);
+        });
+
+        document.querySelectorAll('a, button, .glass-card, input, select, textarea').forEach(function (el) {
+            el.addEventListener('mouseenter', function () { cursor.classList.add('hover'); });
+            el.addEventListener('mouseleave', function () { cursor.classList.remove('hover'); });
+        });
+
+        // Smooth Scroll with Lenis
+        var lenis = new Lenis({
+            duration: 1.2,
+            easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Navigation scroll effect
+        window.addEventListener('scroll', function () {
+            var nav = document.getElementById('navbar');
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu
+        document.getElementById('mobile-menu-btn').addEventListener('click', function () {
+            document.getElementById('nav-links').classList.toggle('active');
+        });
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('.nav-link').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                var target = document.querySelector(link.getAttribute('href'));
+                lenis.scrollTo(target);
+                document.getElementById('nav-links').classList.remove('active');
+            });
+        });
+
+        // Hero animations
+        function initAnimations() {
+            gsap.to('.hero-title', {
+                opacity: 1,
+                y: 0,
+                duration: 1.5,
+                ease: 'power4.out',
+                delay: 0.2
+            });
+
+            gsap.to('.hero-subtitle', {
+                opacity: 1,
+                y: 0,
+                duration: 1.5,
+                ease: 'power4.out',
+                delay: 0.4
+            });
+
+            gsap.to('.hero-description', {
+                opacity: 1,
+                y: 0,
+                duration: 1.5,
+                ease: 'power4.out',
+                delay: 0.6
+            });
+        }
+
+        // Parallax effect on scroll
+        document.querySelectorAll('[data-parallax]').forEach(function (el, i) {
+            gsap.from(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                },
+                y: 60,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out',
+                delay: i * 0.05
+            });
+        });
+
+        // Section titles animation
+        gsap.utils.toArray('.section-title').forEach(function (title) {
+            gsap.from(title, {
+                scrollTrigger: {
+                    trigger: title,
+                    start: 'top 80%',
+                },
+                y: 40,
+                opacity: 0,
+                duration: 1.2,
+                ease: 'power3.out'
+            });
+        });
+
+        gsap.utils.toArray('.section-subtitle').forEach(function (subtitle) {
+            gsap.from(subtitle, {
+                scrollTrigger: {
+                    trigger: subtitle,
+                    start: 'top 80%',
+                },
+                y: 30,
+                opacity: 0,
+                duration: 1.2,
+                ease: 'power3.out',
+                delay: 0.2
+            });
+        });
+
+        // Magnetic button effect
+        document.querySelectorAll('[data-magnetic]').forEach(function (btn) {
+            btn.addEventListener('mousemove', function (e) {
+                var rect = btn.getBoundingClientRect();
+                var x = e.clientX - rect.left - rect.width / 2;
+                var y = e.clientY - rect.top - rect.height / 2;
+
+                gsap.to(btn, {
+                    x: x * 0.3,
+                    y: y * 0.3,
+                    duration: 0.3,
+                    ease: 'power2.out'
+                });
+            });
+
+            btn.addEventListener('mouseleave', function () {
+                gsap.to(btn, {
+                    x: 0,
+                    y: 0,
+                    duration: 0.5,
+                    ease: 'elastic.out(1, 0.3)'
+                });
+            });
+        });
+
+        // Booking form submission
+        document.getElementById('booking-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var formData = new FormData(e.target);
+            var name = formData.get('name');
+            var service = formData.get('service');
+            var date = formData.get('date');
+            var time = formData.get('time');
+
+            var serviceText = document.querySelector('#service option[value="' + service + '"]').text;
+
+            document.getElementById('booking-details').innerHTML = '<strong>' + name + '</strong><br>' + serviceText + '<br>' + date + ' at ' + time;
+
+            document.getElementById('booking-modal').classList.add('active');
+            e.target.reset();
+
+            gsap.from('.modal-content', {
+                scale: 0.8,
+                opacity: 0,
+                duration: 0.5,
+                ease: 'back.out(1.7)'
+            });
+        });
+
+        function closeModal() {
+            document.getElementById('booking-modal').classList.remove('active');
+        }
+
+        // Set minimum date for booking
+        var dateInput = document.getElementById('date');
+        var today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+
+        // Three.js 3D Background - Black/Gray/Blue with Golden Lines
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Create floating golden particles
+        var particlesGeometry = new THREE.BufferGeometry();
+        var particlesCount = 2000;
+        var posArray = new Float32Array(particlesCount * 3);
+        var scaleArray = new Float32Array(particlesCount);
+
+        for (var i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 15;
+        }
+
+        for (var i = 0; i < particlesCount; i++) {
+            scaleArray[i] = Math.random();
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('aScale', new THREE.BufferAttribute(scaleArray, 1));
+
+        // Golden particle material
+        var particlesMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                uTime: { value: 0 },
+                uColor: { value: new THREE.Color('#D4AF37') }
+            },
+            vertexShader: 'uniform float uTime;\nattribute float aScale;\nvarying float vAlpha;\nvoid main() {\n    vec3 pos = position;\n    pos.y += sin(uTime * 0.5 + position.x * 2.0) * 0.3;\n    pos.x += cos(uTime * 0.3 + position.z * 1.5) * 0.2;\n    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);\n    gl_Position = projectionMatrix * mvPosition;\n    gl_PointSize = (4.0 * aScale + 2.0) * (1.0 / -mvPosition.z);\n    vAlpha = 0.3 + 0.7 * aScale;\n}',
+            fragmentShader: 'uniform vec3 uColor;\nvarying float vAlpha;\nvoid main() {\n    float dist = length(gl_PointCoord - vec2(0.5));\n    if (dist > 0.5) discard;\n    float alpha = (0.5 - dist) * 2.0 * vAlpha;\n    gl_FragColor = vec4(uColor, alpha * 0.6);\n}',
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+        });
+
+        var particles = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particles);
+
+        // Create golden geometric shapes
+        var shapes = [];
+        var geometries = [
+            new THREE.IcosahedronGeometry(0.5, 0),
+            new THREE.OctahedronGeometry(0.4, 0),
+            new THREE.TetrahedronGeometry(0.3, 0),
+            new THREE.DodecahedronGeometry(0.35, 0)
+        ];
+
+        var material = new THREE.MeshBasicMaterial({
+            color: 0xD4AF37,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.15
+        });
+
+        for (var i = 0; i < 15; i++) {
+            var geom = geometries[Math.floor(Math.random() * geometries.length)];
+            var mesh = new THREE.Mesh(geom, material.clone());
+
+            mesh.position.set(
+                (Math.random() - 0.5) * 12,
+                (Math.random() - 0.5) * 8,
+                (Math.random() - 0.5) * 8
+            );
+
+            mesh.rotation.set(
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
+                Math.random() * Math.PI
+            );
+
+            mesh.userData = {
+                rotationSpeed: {
+                    x: (Math.random() - 0.5) * 0.01,
+                    y: (Math.random() - 0.5) * 0.01,
+                    z: (Math.random() - 0.5) * 0.01
+                },
+                floatSpeed: Math.random() * 0.5 + 0.5,
+                floatOffset: Math.random() * Math.PI * 2,
+                originalY: mesh.position.y
+            };
+
+            shapes.push(mesh);
+            scene.add(mesh);
+        }
+
+        // Create flowing golden lines
+        var linesGroup = new THREE.Group();
+        var lineMaterial = new THREE.LineBasicMaterial({
+            color: 0xD4AF37,
+            transparent: true,
+            opacity: 0.08
+        });
+
+        for (var i = 0; i < 5; i++) {
+            var points = [];
+            for (var j = 0; j < 50; j++) {
+                points.push(new THREE.Vector3(
+                    (Math.random() - 0.5) * 15,
+                    (Math.random() - 0.5) * 10,
+                    (Math.random() - 0.5) * 5
+                ));
+            }
+            var lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+            var line = new THREE.Line(lineGeometry, lineMaterial.clone());
+            line.userData = {
+                speed: Math.random() * 0.001 + 0.0005,
+                originalPoints: points.map(function (p) { return p.clone(); })
+            };
+            linesGroup.add(line);
+        }
+        scene.add(linesGroup);
+
+        camera.position.z = 5;
+
+        // Mouse parallax
+        var mouseX = 0;
+        var mouseY = 0;
+        var targetMouseX = 0;
+        var targetMouseY = 0;
+
+        document.addEventListener('mousemove', function (e) {
+            targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        // Scroll-based camera movement
+        var scrollY = 0;
+        window.addEventListener('scroll', function () {
+            scrollY = window.scrollY;
+        });
+
+        // Animation loop
+        var clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            var elapsedTime = clock.getElapsedTime();
+
+            // Smooth mouse following
+            mouseX += (targetMouseX - mouseX) * 0.05;
+            mouseY += (targetMouseY - mouseY) * 0.05;
+
+            // Update particles
+            particlesMaterial.uniforms.uTime.value = elapsedTime;
+
+            // Rotate particles slowly
+            particles.rotation.y = elapsedTime * 0.02;
+            particles.rotation.x = mouseY * 0.1;
+            particles.rotation.y += mouseX * 0.1;
+
+            // Animate shapes
+            shapes.forEach(function (shape, i) {
+                shape.rotation.x += shape.userData.rotationSpeed.x;
+                shape.rotation.y += shape.userData.rotationSpeed.y;
+                shape.rotation.z += shape.userData.rotationSpeed.z;
+
+                shape.position.y = shape.userData.originalY + Math.sin(elapsedTime * shape.userData.floatSpeed + shape.userData.floatOffset) * 0.5;
+            });
+
+            // Animate lines
+            linesGroup.children.forEach(function (line) {
+                var positions = line.geometry.attributes.position;
+                for (var i = 0; i < positions.count; i++) {
+                    var original = line.userData.originalPoints[i];
+                    positions.setY(i, original.y + Math.sin(elapsedTime * 0.5 + i * 0.2) * 0.3);
+                }
+                positions.needsUpdate = true;
+            });
+
+            // Camera movement based on scroll and mouse
+            camera.position.x = mouseX * 0.5;
+            camera.position.y = -scrollY * 0.002 + mouseY * 0.5;
+            camera.lookAt(0, -scrollY * 0.001, 0);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', function () {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Intersection Observer for animations
+        var observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.glass-card').forEach(function (card) {
+            observer.observe(card);
+        });
+
+        // Service card hover effect
+        document.querySelectorAll('.service-card').forEach(function (card) {
+            card.addEventListener('mouseenter', function () {
+                gsap.to(card, { scale: 1.02, duration: 0.3, ease: 'power2.out' });
+            });
+
+            card.addEventListener('mouseleave', function () {
+                gsap.to(card, { scale: 1, duration: 0.3, ease: 'power2.out' });
+            });
+        });
+
+        // Reviews section drag to scroll
+        var reviewsContainer = document.querySelector('.reviews-container');
+        var isDown = false;
+        var startX;
+        var scrollLeft;
+
+        reviewsContainer.addEventListener('mousedown', function (e) {
+            isDown = true;
+            reviewsContainer.classList.add('active');
+            startX = e.pageX - reviewsContainer.offsetLeft;
+            scrollLeft = reviewsContainer.scrollLeft;
+        });
+
+        reviewsContainer.addEventListener('mouseleave', function () {
+            isDown = false;
+            reviewsContainer.classList.remove('active');
+        });
+
+        reviewsContainer.addEventListener('mouseup', function () {
+            isDown = false;
+            reviewsContainer.classList.remove('active');
+        });
+
+        reviewsContainer.addEventListener('mousemove', function (e) {
+            if (!isDown) return;
+            e.preventDefault();
+            var x = e.pageX - reviewsContainer.offsetLeft;
+            var walk = (x - startX) * 2;
+            reviewsContainer.scrollLeft = scrollLeft - walk;
+        });
+
+        // Ripple effect on buttons
+        document.querySelectorAll('.magnetic-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                var ripple = document.createElement('span');
+                var rect = this.getBoundingClientRect();
+                var size = Math.max(rect.width, rect.height);
+                var x = e.clientX - rect.left - size / 2;
+                var y = e.clientY - rect.top - size / 2;
+
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                ripple.style.position = 'absolute';
+                ripple.style.borderRadius = '50%';
+                ripple.style.background = 'rgba(255,255,255,0.3)';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.animation = 'ripple 0.6s ease-out';
+                ripple.style.pointerEvents = 'none';
+
+                this.style.position = 'relative';
+                this.style.overflow = 'hidden';
+                this.appendChild(ripple);
+
+                setTimeout(function () { ripple.remove(); }, 600);
+            });
+        });
+
+        // Add ripple animation
+        var style = document.createElement('style');
+        style.textContent = '@keyframes ripple { to { transform: scale(4); opacity: 0; } }';
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>
